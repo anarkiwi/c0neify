@@ -232,3 +232,13 @@ jobs:
             cores/*/cone_ext/output_files/*.sta.rpt
             cores/*/firmware/*.bin
             build/cfcard/
+
+  ci:
+    if: always()
+    needs: [lint, acex, gate, synth]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
